@@ -295,7 +295,43 @@ textarea.s-input{text-align:left;font-size:clamp(20px,3.6vmin,34px);height:24vh;
 #tApp.rev .qansBox{justify-content:flex-start}
 .s-correct{font-size:clamp(24px,5.4vmin,56px);font-weight:900;color:#fff;line-height:1.3;word-break:keep-all;max-width:96%}
 .s-correct small{display:block;font-size:.5em;color:var(--gold);margin-bottom:.2em}
-#zoom{position:fixed;inset:0;z-index:85;background:#05081af0;display:none;align-items:center;justify-content:center;padding:2vh;cursor:zoom-out}
+.chanceList{flex:0 0 auto;text-align:center;font-weight:900;color:var(--gold);font-size:clamp(18px,2.1vw,34px);line-height:1.35;word-break:keep-all;padding:.6vh 1vw;
+  background:#2b2410;border:2px solid #ffc93c88;border-radius:14px}
+.chanceList small{display:block;color:var(--text);font-size:.62em;font-weight:700}
+.chG.pickable{cursor:pointer}
+.chG.pickable:hover{background:var(--gc);color:#111}
+.rpsHint{font-size:clamp(18px,2.4vw,34px);font-weight:800;color:var(--text);text-align:center}
+/* 그래프 보기 문제 */
+.qopts{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.qopt{position:relative;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;gap:.4em;padding:4px 6px;border-radius:14px;border:4px solid transparent;transition:border-color .3s,box-shadow .3s}
+.qopt svg{flex:1 1 auto;min-width:0;height:100%}
+.qopt.correct{border-color:var(--ok);box-shadow:0 0 0 4px #3ddc9755,0 0 30px #3ddc9766}
+.qopt.correct::after{content:'✅ 정답';position:absolute;right:10px;top:8px;background:var(--ok);color:#002a18;font-weight:900;font-size:clamp(14px,1.6vw,26px);padding:.1em .6em;border-radius:99px}
+.gopt{display:flex;align-items:center;gap:.4em}
+.gopt>svg{flex:1 1 auto;min-width:0;height:100%;width:auto}
+.gnum{flex:0 0 auto;font-weight:900;font-size:clamp(22px,2.6vw,44px);color:#fff;line-height:1}
+.qpanel.gq{padding-top:clamp(50px,7vh,72px)}
+.qpanel.gq .qtextWrap{flex:0 0 14%}
+.qpanel.gq .qansWrap{flex:0 0 14%}
+.promptBtn{position:absolute;right:12px;top:10px;z-index:3;font-size:clamp(13px,1.3vw,20px);padding:.3em .7em}
+.ansSvg{width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center}
+.ansSvg svg{width:100%;height:100%}
+.ansSvg .gnum{font-size:clamp(18px,2vw,34px);color:var(--gc)}
+.chRow.graph{flex:1;min-height:0;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);width:min(1200px,100%)}
+.chRow.graph button{position:relative;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:.4em;min-height:0;overflow:hidden}
+.chRow.graph button svg{flex:1 1 auto;min-width:0;height:100%}
+.chRow.graph button.sel{background:var(--accent);border-color:#cfdcff;box-shadow:0 0 0 5px #5b8cff88}
+
+.ansArea.grow{flex:1 1 auto;min-height:0}
+.s-qtext.sm{font-size:clamp(17px,3.2vmin,30px)}
+.s-row{display:flex;gap:3vw;justify-content:center;align-items:flex-start;width:100%;min-height:0}
+.s-col{flex:1 1 0;max-width:48vw;display:flex;flex-direction:column;align-items:center;gap:1vh;min-width:0}
+.s-graph{position:relative;width:100%;display:flex;align-items:center;gap:.4em}
+.s-graph svg{flex:1 1 auto;min-width:0;height:auto;max-height:40vh}
+.s-correct .s-graph svg{outline:4px solid var(--ok);border-radius:16px}
+#zoomHtml{width:94vw;height:78vh;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:16px;padding:1vh}
+#zoomHtml svg{width:100%;height:100%}
+#zoom{position:fixed;inset:0;z-index:85;background:#05081af0;display:none;flex-direction:column;gap:2vh;align-items:center;justify-content:center;padding:2vh;cursor:zoom-out}
 #zoom.on{display:flex}
 #zoom img{max-width:100%;max-height:100%;border-radius:14px}
 #zoomTxt{font-size:clamp(28px,5vw,72px);font-weight:900;line-height:1.4;max-width:90vw;word-break:keep-all;text-align:center}
@@ -363,8 +399,11 @@ textarea.s-input{text-align:left;font-size:clamp(20px,3.6vmin,34px);height:24vh;
       <div class="qimg hidden" id="tQImgBox"><img id="tQImg" alt=""></div>
       <div class="qhint hidden" id="tQHint"></div>
       <div class="tmatch hidden" id="tQMatch"></div>
+      <button class="btn promptBtn hidden" id="tPromptBtn">🖼 실험 그림</button>
       <div class="qtextWrap" id="tQTextWrap"><div id="tQText"></div></div>
+      <div class="qopts hidden" id="tQOpts"></div>
       <div class="qansWrap hidden" id="tQAnsWrap"><div class="qansLab">정답</div><div class="qansBox"><div id="tQAns"></div></div></div>
+      <div class="chanceList hidden" id="tChanceList"></div>
       <div class="qrWrap hidden" id="tQR"></div>
       <div id="tAnsShow" class="hidden"></div>
     </div>
@@ -385,7 +424,7 @@ textarea.s-input{text-align:left;font-size:clamp(20px,3.6vmin,34px);height:24vh;
   <button class="btn primary hidden" id="boardClose" style="font-size:22px">닫기</button></div>
 <div id="chance"><div id="chTitle"></div><div id="chBody"></div><div id="chBtns"></div></div>
 <div id="qrOv"></div>
-<div id="zoom"><img id="zoomImg" alt=""><div id="zoomTxt"></div></div>
+<div id="zoom"><img id="zoomImg" alt=""><div id="zoomTxt"></div><div id="zoomHtml" class="hidden"></div></div>
 
 <!-- 문제 고르기 -->
 <div class="modal" id="qModal">
@@ -410,6 +449,7 @@ textarea.s-input{text-align:left;font-size:clamp(20px,3.6vmin,34px);height:24vh;
     <div class="menu-list">
       <button class="btn primary" id="mRound">🔄 새 시간 시작 — 점수만 0점, 문제는 이어서</button>
       <button class="btn" id="mUpload">📂 문제 세트 올리기 (.json)</button>
+      <button class="btn" id="mDelSet">🗑 지금 고른 문제 세트 지우기</button>
       <input type="file" id="mFile" accept=".json,application/json" class="hidden">
       <div class="mrow" style="justify-content:flex-start">
         <span style="font-size:18px;font-weight:800">문제당 점수</span>
@@ -2847,9 +2887,10 @@ function fit(el, max, min) {
   el.style.fontSize = lo + 'px';
 }
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
-function zoom(img, txt) {
+function zoom(img, txt, html) {
   $('#zoomImg').classList.toggle('hidden', !img); if (img) $('#zoomImg').src = img;
   $('#zoomTxt').classList.toggle('hidden', !txt); $('#zoomTxt').textContent = txt || '';
+  $('#zoomHtml').classList.toggle('hidden', !html); $('#zoomHtml').innerHTML = html || '';
   $('#zoom').classList.add('on');
 }
 $('#zoom').onclick = () => $('#zoom').classList.remove('on');
@@ -2885,6 +2926,45 @@ function grade(item, raw) {
   return null; // 서술형: 선생님이 판단
 }
 const TYPE_KO = { short: '단답', ox: 'OX', choice: '선택', match: '선긋기', essay: '서술' };
+
+/* ---------------- 그래프 보기 (선택형 그림 보기) ---------------- */
+const GW = 1000, GH = 450, GX0 = 90, GY0 = 395, GX1 = 975, GY1 = 40;
+function axesSVG(q) {
+  const ax = (q && q.axes) || { y: '온도(℃)', x: '시간(분)' };
+  const m = String(ax.y).match(/^([^(]*)(\(.*\))?$/) || [0, ax.y, ''];
+  let ticks = '';
+  for (let i = 1; i <= 7; i++) { const x = GX0 + i * (GX1 - GX0 - 30) / 7; ticks += `<line x1="${x}" y1="${GY0}" x2="${x}" y2="${GY0 - 9}" stroke="#7d8391" stroke-width="2.5"/>`; }
+  return `<rect x="2" y="2" width="${GW - 4}" height="${GH - 4}" rx="16" fill="#fbfaf6" stroke="#d9d4c7" stroke-width="3"/>
+    <g stroke="#222" stroke-width="3.5"><line x1="${GX0}" y1="${GY0}" x2="${GX1}" y2="${GY0}"/><line x1="${GX0}" y1="${GY0}" x2="${GX0}" y2="${GY1}"/></g>
+    <path d="M${GX1 + 16} ${GY0} l-20 -9 v18z" fill="#222"/><path d="M${GX0} ${GY1 - 16} l-9 20 h18z" fill="#222"/>${ticks}
+    <text x="16" y="50" font-size="28" font-weight="800" fill="#222">${esc(m[1])}</text>${m[2] ? `<text x="14" y="84" font-size="26" font-weight="800" fill="#222">${esc(m[2])}</text>` : ''}
+    <text x="${GX1 + 12}" y="${GH - 12}" font-size="28" font-weight="800" fill="#222" text-anchor="end">${esc(ax.x)}</text>`;
+}
+function labelSVG(text, x, y) {
+  const n = [...String(text)].reduce((a, ch) => a + (ch === ' ' ? 0.35 : 1), 0), w = Math.round(30 * n + 32);
+  return `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="-25" width="${w}" height="50" rx="11" fill="#fff" stroke="#333" stroke-width="3"/>
+    <text x="0" y="10" font-size="30" font-weight="900" text-anchor="middle" fill="#222">${esc(text)}</text></g>`;
+}
+function curvePts(c) {
+  const a = [];
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, x = GX0 + 10 + t * (GX1 - GX0 - 40);
+    const y = c.k ? c.e + (c.s - c.e) * Math.exp(-c.k * t) : c.s + (c.e - c.s) * t;
+    a.push(Math.round(x) + ',' + Math.round(y));
+  }
+  return a.join(' ');
+}
+function graphSVG(q, spec) {
+  if (!spec) return '';
+  const lines = (spec.c || []).map(c => `<polyline points="${curvePts(c)}" fill="none" stroke="#2b2f3a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  const labs = (q.labels || []).map((t, i) => spec.l && spec.l[i] ? labelSVG(t, spec.l[i][0], spec.l[i][1]) : '').join('');
+  return `<svg viewBox="0 0 ${GW} ${GH}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${axesSVG(q)}${lines}${labs}</svg>`;
+}
+const isGraphQ = q => !!(q && q.type === 'choice' && Array.isArray(q.optGraphs) && q.optGraphs.length);
+function graphBox(q, idx, cls) {
+  if (!isGraphQ(q) || idx == null || !q.optGraphs[idx]) return '';
+  return `<div class="${cls || 's-graph'} gopt"><span class="gnum">${esc(q.options[idx] || '')}</span>${graphSVG(q, q.optGraphs[idx])}</div>`;
+}
 
 let DB;
 
@@ -2969,15 +3049,22 @@ function renderS() {
   S.phase = phase;
   const m = $('#sMain');
   if (status === 'idle') { m.innerHTML = `<div class="s-big pulse">⏳</div><div class="s-mid">선생님이 문제를 낼 때까지 기다려요</div>`; return; }
-  const qView = (small) => (q.img ? `<div class="s-imgbox ${small ? 'small' : ''}"><img src="${esc(q.img)}" alt=""></div>` : (q.type === 'match' && !small ? '' : `<div class="s-qtext">${esc(q.text)}</div>`))
+  const gq = isGraphQ(q);
+  const qView = (small) => (gq ? `<div class="s-qtext sm">${esc(q.text)}${q.img && !small ? ` <button class="btn" id="sPrompt" style="font-size:.8em;padding:.2em .7em">🖼 실험 그림</button>` : ''}</div>`
+      : q.img ? `<div class="s-imgbox ${small ? 'small' : ''}"><img src="${esc(q.img)}" alt=""></div>` : (q.type === 'match' && !small ? '' : `<div class="s-qtext">${esc(q.text)}</div>`))
     + (q.chance && !small ? `<div class="s-hint">🎁 찬스 문제! 맞히면 이벤트 기회</div>` : '')
     + (q.hint ? `<div class="s-hint">${esc(q.hint)}</div>` : '');
+  const corrCol = () => st.correct ? `<div class="s-col"><div class="s-mid" style="color:var(--gold)">정답</div>${graphBox(q, st.correctIdx)}</div>` : '';
   if (status === 'open') {
-    m.innerHTML = qView(false) + `<div class="ansArea" id="sAns"></div><div class="s-status" id="sStat"></div>`;
+    m.innerHTML = qView(false) + `<div class="ansArea ${gq ? 'grow' : ''}" id="sAns"></div><div class="s-status" id="sStat"></div>`;
+    const pb = $('#sPrompt'); if (pb) pb.onclick = () => zoom(q.img);
     buildAnswerUI(q); updateStatusLine(); return;
   }
   const myTxt = S.mine != null ? fmt(q, S.mine) : '';
-  if (status === 'closed') {
+  if (status === 'closed' && gq) {
+    m.innerHTML = qView(true) + `<div class="s-big">🔒 마감!</div><div class="s-row"><div class="s-col"><div class="s-mid">내 답</div>` +
+      (S.mine != null ? graphBox(q, Number(parse(S.mine))) : `<div class="s-mid">답을 내지 못했어요</div>`) + `</div>${corrCol()}</div><div class="s-mid pulse">곧 번호를 뽑아요…</div>`;
+  } else if (status === 'closed') {
     m.innerHTML = qView(true) + `<div class="s-big">🔒 마감!</div>` +
       (myTxt ? `<div class="s-myans ${q.type === 'essay' ? 'essay' : ''}">${esc(myTxt)}</div>` : `<div class="s-mid">답을 내지 못했어요</div>`) +
       `<div class="s-mid pulse">곧 번호를 뽑아요…</div>`;
@@ -2985,6 +3072,12 @@ function renderS() {
     const mine = me.ns.includes(myPick);
     m.innerHTML = `<div class="s-big">🎯 ${myPick}번의 답이 공개돼요!</div>` +
       (mine ? `<div class="s-big pulse" style="color:var(--gold)">바로 너야! 두근두근</div>` : `<div class="s-mid">우리 모둠 ${myPick}번 친구를 응원해요</div>`);
+  } else if (status === 'revealed' && gq) {
+    const mine = me.ns.includes(myPick);
+    const res = mark === 1 ? `<div class="s-big" style="color:var(--ok)">⭕ 정답! 우리 모둠 +${st.pts || 10}</div>`
+      : mark === 0 ? `<div class="s-big" style="color:var(--no)">❌ 아쉬워요, 다음 문제에서!</div>` : `<div class="s-mid pulse">선생님이 채점 중…</div>`;
+    m.innerHTML = res + `<div class="s-row"><div class="s-col"><div class="s-mid">${mine ? '내 답' : '우리 모둠 ' + myPick + '번의 답'}</div>` +
+      (rev != null ? graphBox(q, Number(parse(rev))) : `<div class="s-myans">(답 없음)</div>`) + `</div>${corrCol()}</div>`;
   } else if (status === 'revealed') {
     const mine = me.ns.includes(myPick);
     let res = mark === 1 ? `<div class="s-mark" style="color:var(--ok)">⭕</div><div class="s-big" style="color:var(--ok)">정답! 우리 모둠 +${st.pts || 10}</div>`
@@ -2994,8 +3087,9 @@ function renderS() {
       <div class="s-myans ${q.type === 'essay' ? 'essay' : ''}">${rev ? esc(fmt(q, rev)) : '(답 없음)'}</div>` + res +
       (st.correct ? `<div class="s-correct"><small>정답</small>${esc(st.correct)}</div>` : '');
   }
-  if (st.correct && status !== 'revealed' && status !== 'open') {
-    m.insertAdjacentHTML('beforeend', `<div class="s-correct"><small>정답</small>${esc(st.correct)}</div>`);
+  if (st.correct && status !== 'revealed' && status !== 'open' && !(gq && status === 'closed')) {
+    m.insertAdjacentHTML('beforeend', gq ? `<div class="s-correct" style="width:min(640px,90vw)"><small>정답</small>${graphBox(q, st.correctIdx)}</div>`
+      : `<div class="s-correct"><small>정답</small>${esc(st.correct)}</div>`);
   }
 }
 function updateStatusLine() {
@@ -3028,6 +3122,12 @@ function buildAnswerUI(q) {
   if (q.type === 'ox') {
     box.innerHTML = `<div class="oxRow"><button class="o" data-v="O">O</button><button class="x" data-v="X">X</button></div>`;
     box.querySelectorAll('button').forEach(b => b.onclick = async () => { b.classList.add('sel'); await submit(b.dataset.v); updateStatusLine(); });
+  } else if (isGraphQ(q)) {
+    box.innerHTML = `<div class="chRow graph">` + q.optGraphs.map((g, i) => `<button data-v="${i}"><span class="gnum">${esc(q.options[i] || '')}</span>${graphSVG(q, g)}</button>`).join('') + `</div>`;
+    box.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      box.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+      await submit(+b.dataset.v); updateStatusLine();
+    });
   } else if (q.type === 'choice') {
     const long = q.options.some(o => o.length > 8);
     const cols = q.options.length <= 3 && !long ? q.options.length : (q.options.length === 4 || long ? 2 : 3);
@@ -3210,7 +3310,7 @@ function buildTeacher() {
           <span class="gscore" id="sc${g}">0<small>점</small></span></div>
         <div class="gbody"><div class="flip" id="f${g}">
           <div class="face"><div class="who" id="wf${g}"></div><div class="qmark">?</div></div>
-          <div class="face back" data-zoom="${g}"><div class="who" id="wb${g}"></div><div class="ansBox"><div class="ansText" id="a${g}"></div></div></div>
+          <div class="face back" data-zoom="${g}"><div class="who" id="wb${g}"></div><div class="ansBox"><div class="ansText" id="a${g}"></div><div class="ansSvg hidden" id="as${g}"></div></div></div>
         </div></div>
         <div class="gfoot" id="ft${g}"></div>
         <div class="stamp" id="st${g}"></div>
@@ -3222,7 +3322,11 @@ function buildTeacher() {
     else if (b.dataset.mark) mark(+b.dataset.g, +b.dataset.mark);
     else if (b.dataset.re) repick(+b.dataset.re);
     else if (b.dataset.dot) releaseSeat(b.dataset.dot);
-    else if (b.dataset.zoom) { const t = $('#a' + b.dataset.zoom).textContent; if (t) zoom(null, `${b.dataset.zoom}모둠: ${t}`); }
+    else if (b.dataset.zoom) {
+      const g = +b.dataset.zoom, q = T.st.q, raw = T.st.reveal ? T.st.reveal[g] : null;
+      if (isGraphQ(q) && raw != null) { const i = Number(parse(raw)); zoom(null, `${g}모둠의 답: ${q.options[i] || ''}`, graphSVG(q, q.optGraphs[i])); }
+      else { const t = $('#a' + g).textContent; if (t) zoom(null, `${g}모둠: ${t}`); }
+    }
   };
   box.classList.toggle('adjust-mode', T.adjust);
   $('#tSet').onchange = async () => {
@@ -3276,10 +3380,25 @@ function renderT() {
   const ch = $('#tStatus'); ch.textContent = STATUS_TXT[status]; ch.className = 'chip ' + status;
 
   // 문제 영역
-  const hasImg = !!(q && q.img);
+  const gq = isGraphQ(q), it0 = curItem();
+  const showAnsImg = !!(rev && q && st.ansShown && it0 && it0.answerImg);
+  const imgSrc = showAnsImg ? it0.answerImg : (q && q.img);
+  const hasImg = !!imgSrc && !(gq && !rev);
+  $('#tQPanel').classList.toggle('gq', gq && !rev);
   $('#tQImgBox').classList.toggle('hidden', !hasImg);
-  if (hasImg && $('#tQImg').getAttribute('src') !== q.img) $('#tQImg').src = q.img;
-  $('#tQImgBox').onclick = () => rev && hasImg && zoom(q.img);
+  if (hasImg && $('#tQImg').getAttribute('src') !== imgSrc) $('#tQImg').src = imgSrc;
+  $('#tQImgBox').onclick = () => rev && hasImg && zoom(imgSrc);
+  $('#tPromptBtn').classList.toggle('hidden', !(gq && !rev && q.img));
+  $('#tPromptBtn').onclick = () => q && q.img && zoom(q.img);
+  const qo = $('#tQOpts'), showOpts = gq && !rev;
+  qo.classList.toggle('hidden', !showOpts);
+  if (showOpts) {
+    const key = st.qkey + '|' + (st.ansShown && it0 ? it0.answer : '');
+    if (qo.dataset.k !== key) {
+      qo.dataset.k = key;
+      qo.innerHTML = q.optGraphs.map((g, i) => `<div class="qopt ${st.ansShown && it0 && it0.answer === i ? 'correct' : ''}"><span class="gnum">${esc(q.options[i] || '')}</span>${graphSVG(q, g)}</div>`).join('');
+    }
+  } else qo.dataset.k = '';
   $('#tChanceTag').classList.toggle('hidden', !(q && q.chance));
   $('#tQHint').classList.toggle('hidden', !(q && q.hint)); $('#tQHint').textContent = q && q.hint || '';
   const isMatch = q && q.type === 'match' && !rev;
@@ -3292,6 +3411,10 @@ function renderT() {
   if (showQR && qr.dataset.c !== String(cls)) { qr.innerHTML = qrBlock(cls); qr.dataset.c = cls; }
   qr.classList.toggle('hidden', !showQR);
   if (showQR) { qt = T.set ? '' : qt; requestAnimationFrame(() => fitUrl(qr)); }
+  const chIdx = T.set && T.set.chance ? Object.keys(T.set.chance).filter(k => T.set.chance[k]).map(Number).sort((a, b) => a - b) : [];
+  const cl = $('#tChanceList'), clOn = showQR && chIdx.length > 0;
+  cl.classList.toggle('hidden', !clOn);
+  if (clOn) cl.innerHTML = `🎁 오늘의 찬스 문제: ${chIdx.map(i => i + 1).join(' · ')}번<small>찬스 문제를 맞힌 모둠 대표끼리 가위바위보! 이긴 모둠이 이벤트 상자를 골라요</small>`;
   $('#tQTextWrap').classList.toggle('hidden', !qt);
   const qtEl = $('#tQText');
   if (qtEl.textContent !== qt || qtEl.dataset.rev !== String(rev)) {
@@ -3333,7 +3456,11 @@ function renderT() {
       a.textContent = txt;
       a.className = 'ansText' + (raw == null ? ' none' : '') + (q && q.type === 'ox' && raw ? (parse(raw) === 'O' ? ' ox-o' : ' ox-x') : '');
     }
-    if (status === 'revealed') requestAnimationFrame(() => fit(a, Math.min(innerWidth / (q && q.type === 'essay' ? 40 : 13), 96), 12));
+    const asv = $('#as' + g), showG = isGraphQ(q) && raw != null;
+    a.classList.toggle('hidden', showG); asv.classList.toggle('hidden', !showG);
+    if (showG) { if (asv.dataset.raw !== String(raw)) { asv.dataset.raw = String(raw); asv.innerHTML = graphBox(q, Number(parse(raw)), 'ansSvg'); } }
+    else if (asv.dataset.raw) { asv.dataset.raw = ''; asv.innerHTML = ''; }
+    if (status === 'revealed' && !showG) requestAnimationFrame(() => fit(a, Math.min(innerWidth / (q && q.type === 'essay' ? 40 : 13), 96), 12));
     const m = st.marks ? st.marks[g] : null;
     let fh = '';
     if (status === 'revealed') fh = `<button class="btn ok ${m === 0 ? 'dim' : ''}" data-mark="1" data-g="${g}">O</button><button class="btn no ${m === 1 ? 'dim' : ''}" data-mark="0" data-g="${g}">X</button>`;
@@ -3378,7 +3505,7 @@ async function act(fn) {
 }
 function publicQ(it) {
   const q = { type: it.type, text: it.text };
-  ['img', 'hint', 'options', 'left', 'right', 'blanks'].forEach(k => { if (it[k] != null) q[k] = it[k]; });
+  ['img', 'hint', 'options', 'left', 'right', 'blanks', 'optGraphs', 'labels', 'axes'].forEach(k => { if (it[k] != null) q[k] = it[k]; });
   return q;
 }
 function ask(i) {
@@ -3387,7 +3514,7 @@ function ask(i) {
   act(async () => {
     const q = publicQ(it); if (T.set.chance && T.set.chance[i]) q.chance = true;
     T.showAns = false;
-    const up = { qkey: 'q' + Date.now().toString(36), qi: i, no: i + 1, q, status: 'open', pickNo: 0, picked: null, marks: null, reveal: null, correct: null, ansShown: null };
+    const up = { qkey: 'q' + Date.now().toString(36), qi: i, no: i + 1, q, status: 'open', pickNo: 0, picked: null, marks: null, reveal: null, correct: null, correctIdx: null, ansShown: null };
     up['used/' + i] = true;
     if (T.st.pts == null) up.pts = 10;
     await tUpdate(up);
@@ -3495,7 +3622,7 @@ function openQList() {
 $('#tAnsBtn').onclick = () => {
   const it = curItem(); if (!it || !T.st.q) { toast('먼저 문제를 내 주세요'); return; }
   const on = !T.st.ansShown;
-  act(() => tUpdate({ ansShown: on || null, correct: on ? it.show : null }));
+  act(() => tUpdate({ ansShown: on || null, correct: on ? it.show : null, correctIdx: on && it.type === 'choice' ? it.answer : null }));
 };
 $('#tMenuBtn').onclick = () => { $('#mPts').textContent = T.st.pts || 10; $('#mModal').classList.add('on'); };
 document.querySelectorAll('[data-pts]').forEach(b => b.onclick = () => {
@@ -3525,6 +3652,12 @@ $('#mRound').onclick = () => {
     await tUpdate({ scores: null, board: null, banner: null, roundStart: done, roundT: Date.now() });
     $('#mModal').classList.remove('on'); toast(`${cls}반 새 시간 시작! 점수 0점, 문제는 이어서`, true);
   });
+};
+$('#mDelSet').onclick = () => {
+  if (!T.setId || !T.set) { toast('먼저 위에서 세트를 골라 주세요'); return; }
+  if (!confirm(`'${T.set.title}' 세트를 지울까요? (모든 반에서 사라져요)`)) return;
+  const id = T.setId;
+  act(async () => { await DB.remove('sets/' + id); await tUpdate({ set: null, qi: -1 }); $('#mModal').classList.remove('on'); toast('세트를 지웠어요', true); });
 };
 $('#mReset').onclick = () => {
   if (!confirm(`${cls}반 점수와 문제 진행을 모두 지우고 새 게임을 시작할까요?`)) return;
@@ -3587,19 +3720,13 @@ async function startChance() {
     title.textContent = '아무도 못 맞혔어요 😢 찬스는 다음 기회에!'; body.innerHTML = '';
     btns.innerHTML = '<button class="btn primary">닫기</button>'; btns.firstChild.onclick = () => ov.classList.remove('on'); done(); return;
   }
-  title.textContent = cand.length > 1 ? '🎁 맞힌 모둠 중에서 한 모둠을 뽑아요!' : '🎁 찬스!';
-  body.innerHTML = `<div class="chGroups">${cand.map(g => `<div class="chG" id="cg${g}" style="--gc:${COLORS[g]}">${g}모둠</div>`).join('')}</div>`;
-  const win = cand[Math.floor(Math.random() * cand.length)];
+  title.textContent = cand.length > 1 ? '✊✌️🖐 맞힌 모둠 대표끼리 가위바위보!' : '🎁 맞힌 모둠은 하나! 바로 찬스!';
+  body.innerHTML = `<div class="chGroups">${cand.map(g => `<div class="chG ${cand.length > 1 ? 'pickable' : ''}" id="cg${g}" data-g="${g}" style="--gc:${COLORS[g]}">${g}모둠</div>`).join('')}</div>` +
+    (cand.length > 1 ? `<div class="rpsHint" style="margin-top:3vh">가위바위보에서 <b style="color:var(--gold)">이긴 모둠</b>을 눌러 주세요</div>` : '');
+  let win = cand[0];
   if (cand.length > 1) {
-    await sleep(700);
-    let delay = 90, i = Math.floor(Math.random() * cand.length), last = null;
-    while (delay < 520) {
-      if (last) last.classList.remove('hot');
-      i = (i + 1) % cand.length; last = $('#cg' + cand[i]); last.classList.add('hot');
-      await sleep(delay); delay *= 1.12;
-    }
-    while (cand[i] !== win) { last.classList.remove('hot'); i = (i + 1) % cand.length; last = $('#cg' + cand[i]); last.classList.add('hot'); await sleep(560); }
-    last.classList.remove('hot');
+    act(() => tUpdate({ banner: { t: Date.now(), text: `🎁 찬스! ${cand.map(g => g + '모둠').join(' · ')} 대표 나와서 가위바위보!`, result: true } }));
+    win = await new Promise(res => body.querySelectorAll('.chG').forEach(el => el.onclick = () => res(+el.dataset.g)));
   }
   cand.forEach(g => $('#cg' + g).classList.add(g === win ? 'win' : 'out'));
   title.textContent = `🎉 ${win}모둠 당첨!`;
