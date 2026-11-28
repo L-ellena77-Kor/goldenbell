@@ -286,6 +286,15 @@ textarea.s-input{text-align:left;font-size:clamp(20px,3.6vmin,34px);height:24vh;
 .qrUrl{white-space:nowrap;font-weight:900;color:var(--text);font-size:40px;display:inline-block}
 #qrOv{position:fixed;inset:0;z-index:72;background:#05081af4;display:none;flex-direction:column;padding:4vh 4vw;gap:2vh;cursor:pointer}
 #qrOv.on{display:flex}
+.qansWrap{flex:0 0 30%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4vh;padding:.4vh 1vw}
+.qansLab{font-size:clamp(14px,1.5vw,24px);font-weight:900;color:var(--gold);letter-spacing:.05em}
+.qansBox{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#tQAns{color:#fff;font-weight:900;text-align:center;line-height:1.25;word-break:keep-all;font-size:60px}
+#tApp.rev .qansWrap{flex:1;max-height:100%;align-self:stretch;align-items:flex-start}
+#tApp.rev #tQAns{text-align:left}
+#tApp.rev .qansBox{justify-content:flex-start}
+.s-correct{font-size:clamp(24px,5.4vmin,56px);font-weight:900;color:#fff;line-height:1.3;word-break:keep-all;max-width:96%}
+.s-correct small{display:block;font-size:.5em;color:var(--gold);margin-bottom:.2em}
 #zoom{position:fixed;inset:0;z-index:85;background:#05081af0;display:none;align-items:center;justify-content:center;padding:2vh;cursor:zoom-out}
 #zoom.on{display:flex}
 #zoom img{max-width:100%;max-height:100%;border-radius:14px}
@@ -355,6 +364,7 @@ textarea.s-input{text-align:left;font-size:clamp(20px,3.6vmin,34px);height:24vh;
       <div class="qhint hidden" id="tQHint"></div>
       <div class="tmatch hidden" id="tQMatch"></div>
       <div class="qtextWrap" id="tQTextWrap"><div id="tQText"></div></div>
+      <div class="qansWrap hidden" id="tQAnsWrap"><div class="qansLab">정답</div><div class="qansBox"><div id="tQAns"></div></div></div>
       <div class="qrWrap hidden" id="tQR"></div>
       <div id="tAnsShow" class="hidden"></div>
     </div>
@@ -2954,7 +2964,7 @@ function renderS() {
   const status = q ? st.status : 'idle';
   const myPick = st.picked ? st.picked[me.g] : 0;
   const rev = st.reveal ? st.reveal[me.g] : null, mark = st.marks ? st.marks[me.g] : null;
-  const phase = [st.qkey, status, myPick, status === 'revealed' ? rev + '|' + mark : ''].join('|');
+  const phase = [st.qkey, status, myPick, status === 'revealed' ? rev + '|' + mark : '', status !== 'open' ? (st.correct || '') : ''].join('|');
   if (phase === S.phase) { updateStatusLine(); return; }
   S.phase = phase;
   const m = $('#sMain');
@@ -2981,7 +2991,11 @@ function renderS() {
       : mark === 0 ? `<div class="s-mark" style="color:var(--no)">❌</div><div class="s-mid">아쉬워요, 다음 문제에서!</div>`
       : `<div class="s-mid pulse">선생님이 채점 중…</div>`;
     m.innerHTML = `<div class="s-mid">${mine ? '내 답' : '우리 모둠 ' + myPick + '번의 답'}</div>
-      <div class="s-myans ${q.type === 'essay' ? 'essay' : ''}">${rev ? esc(fmt(q, rev)) : '(답 없음)'}</div>` + res;
+      <div class="s-myans ${q.type === 'essay' ? 'essay' : ''}">${rev ? esc(fmt(q, rev)) : '(답 없음)'}</div>` + res +
+      (st.correct ? `<div class="s-correct"><small>정답</small>${esc(st.correct)}</div>` : '');
+  }
+  if (st.correct && status !== 'revealed' && status !== 'open') {
+    m.insertAdjacentHTML('beforeend', `<div class="s-correct"><small>정답</small>${esc(st.correct)}</div>`);
   }
 }
 function updateStatusLine() {
@@ -3272,7 +3286,7 @@ function renderT() {
   $('#tQMatch').classList.toggle('hidden', !isMatch);
   if (isMatch) $('#tQMatch').innerHTML = q.left.map((l, i) => `<div>${esc(l)}</div><div>${esc(q.right[i] || '')}</div>`).join('');
   var qt = !q ? (T.set ? `'${T.set.title}' 준비 완료!\n아래 [첫 문제 ▶]를 눌러요` : '⚙ 설정에서 문제 세트를 올리고\n위에서 세트를 골라 주세요')
-         : (hasImg && !rev ? '' : q.text);
+         : (hasImg && !rev ? '' : (rev && q && st.ansShown && curItem() ? '' : q.text));
   const showQR = !q || status === 'idle';
   const qr = $('#tQR');
   if (showQR && qr.dataset.c !== String(cls)) { qr.innerHTML = qrBlock(cls); qr.dataset.c = cls; }
@@ -3285,8 +3299,15 @@ function renderT() {
     requestAnimationFrame(() => fit(qtEl, rev ? Math.min(innerWidth / 28, 44) : Math.min(innerWidth / 18, 80), 14));
   }
   const item = curItem();
-  $('#tAnsShow').classList.toggle('hidden', !T.showAns || !item);
-  $('#tAnsShow').textContent = item ? '정답: ' + item.show : '';
+  $('#tAnsShow').classList.add('hidden');
+  const ansOn = !!(item && q && st.ansShown);
+  $('#tQAnsWrap').classList.toggle('hidden', !ansOn);
+  const ansEl = $('#tQAns'), ansTxt = ansOn ? item.show : '';
+  if (ansEl.textContent !== ansTxt || ansEl.dataset.rev !== String(rev)) {
+    ansEl.textContent = ansTxt; ansEl.dataset.rev = rev;
+    if (ansOn) requestAnimationFrame(() => fit(ansEl, rev ? Math.min(innerWidth / 22, 72) : Math.min(innerWidth / 20, 76), 16));
+  }
+  $('#tAnsBtn').textContent = ansOn ? '정답 숨기기' : '정답 보기';
 
   // 모둠 카드
   const sc = scoresArr(st.scores), max = Math.max(...sc.slice(1));
@@ -3336,7 +3357,10 @@ function renderT() {
       P.classList.remove('go');
     }
   } else if (status === 'open') { P.textContent = '마감하기 🔒'; P.onclick = () => act(() => tUpdate({ status: 'closed' })); }
-  else if (status === 'closed') {
+  else if (status === 'closed' && !st.ansShown && curItem()) {
+    P.textContent = '✅ 정답 보기'; P.onclick = () => $('#tAnsBtn').click();
+    Sb.classList.remove('hidden'); Sb.textContent = '다시 받기'; Sb.onclick = () => act(() => tUpdate({ status: 'open' }));
+  } else if (status === 'closed') {
     P.textContent = '🎲 번호 뽑기'; P.onclick = doRoll;
     Sb.classList.remove('hidden'); Sb.textContent = '다시 받기'; Sb.onclick = () => act(() => tUpdate({ status: 'open' }));
   } else if (status === 'picked') { P.textContent = '답 공개 ✨'; P.onclick = reveal; }
@@ -3362,7 +3386,8 @@ function ask(i) {
   const it = T.set.items[i];
   act(async () => {
     const q = publicQ(it); if (T.set.chance && T.set.chance[i]) q.chance = true;
-    const up = { qkey: 'q' + Date.now().toString(36), qi: i, no: i + 1, q, status: 'open', pickNo: 0, picked: null, marks: null, reveal: null };
+    T.showAns = false;
+    const up = { qkey: 'q' + Date.now().toString(36), qi: i, no: i + 1, q, status: 'open', pickNo: 0, picked: null, marks: null, reveal: null, correct: null, ansShown: null };
     up['used/' + i] = true;
     if (T.st.pts == null) up.pts = 10;
     await tUpdate(up);
@@ -3467,7 +3492,11 @@ function openQList() {
 }
 
 /* 상단 버튼 */
-$('#tAnsBtn').onclick = () => { T.showAns = !T.showAns; $('#tAnsBtn').textContent = T.showAns ? '정답 숨기기' : '정답 보기'; renderT(); };
+$('#tAnsBtn').onclick = () => {
+  const it = curItem(); if (!it || !T.st.q) { toast('먼저 문제를 내 주세요'); return; }
+  const on = !T.st.ansShown;
+  act(() => tUpdate({ ansShown: on || null, correct: on ? it.show : null }));
+};
 $('#tMenuBtn').onclick = () => { $('#mPts').textContent = T.st.pts || 10; $('#mModal').classList.add('on'); };
 document.querySelectorAll('[data-pts]').forEach(b => b.onclick = () => {
   const v = Math.max(1, (T.st.pts || 10) + +b.dataset.pts); $('#mPts').textContent = v; act(() => tUpdate({ pts: v }));
